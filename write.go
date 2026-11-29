@@ -46,36 +46,36 @@ func Write(rootDir string, p Plan) error {
 	var buf bytes.Buffer
 	buf.WriteString("//go:build deploy\n\npackage config\n\nimport (\n")
 	for _, imp := range imports {
-		buf.WriteString("\t" + imp + "\n")
+		fmt.Fprintf(&buf, "\t%s\n", imp)
 	}
 	buf.WriteString(")\n\nfunc Deploy() deploy.Plan {\n\treturn deploy.Plan{\n")
-	buf.WriteString(fmt.Sprintf("\t\tName: %q,\n", p.Name))
+	fmt.Fprintf(&buf, "\t\tName: %q,\n", p.Name)
 	if p.Domain != "" {
-		buf.WriteString(fmt.Sprintf("\t\tDomain: %q,\n", p.Domain))
+		fmt.Fprintf(&buf, "\t\tDomain: %q,\n", p.Domain)
 	}
 	targetSel := pkgName(targetPkg) + "." + targetIdent
 	ciSel := pkgName(ciPkg) + "." + ciIdent
-	buf.WriteString(fmt.Sprintf("\t\tTarget: %s,\n", targetSel))
-	buf.WriteString(fmt.Sprintf("\t\tCI: %s,\n", ciSel))
+	fmt.Fprintf(&buf, "\t\tTarget: %s,\n", targetSel)
+	fmt.Fprintf(&buf, "\t\tCI: %s,\n", ciSel)
 
 	if len(p.Databases) > 0 {
 		buf.WriteString("\t\tDatabases: []deploy.Database{\n")
 		for _, db := range p.Databases {
-			buf.WriteString(fmt.Sprintf("\t\t\t{Binding: %q, Name: %q},\n", db.Binding, db.Name))
+			fmt.Fprintf(&buf, "\t\t\t{Binding: %q, Name: %q},\n", db.Binding, db.Name)
 		}
 		buf.WriteString("\t\t},\n")
 	}
 	if len(p.Buckets) > 0 {
 		buf.WriteString("\t\tBuckets: []deploy.Bucket{\n")
 		for _, b := range p.Buckets {
-			buf.WriteString(fmt.Sprintf("\t\t\t{Binding: %q, Name: %q},\n", b.Binding, b.Name))
+			fmt.Fprintf(&buf, "\t\t\t{Binding: %q, Name: %q},\n", b.Binding, b.Name)
 		}
 		buf.WriteString("\t\t},\n")
 	}
 	if len(p.Vars) > 0 {
 		buf.WriteString("\t\tVars: []deploy.Var{\n")
 		for _, v := range p.Vars {
-			buf.WriteString(fmt.Sprintf("\t\t\t{Key: %q, Value: %q},\n", v.Key, v.Value))
+			fmt.Fprintf(&buf, "\t\t\t{Key: %q, Value: %q},\n", v.Key, v.Value)
 		}
 		buf.WriteString("\t\t},\n")
 	}
@@ -83,17 +83,17 @@ func Write(rootDir string, p Plan) error {
 		buf.WriteString("\t\tSecrets: []deploy.Secret{\n")
 		for _, s := range p.Secrets {
 			buf.WriteString("\t\t\t{\n")
-			buf.WriteString(fmt.Sprintf("\t\t\t\tKey: %q,\n", s.Key))
-			buf.WriteString(fmt.Sprintf("\t\t\t\tWhat: %q,\n", string(s.What)))
+			fmt.Fprintf(&buf, "\t\t\t\tKey: %q,\n", s.Key)
+			fmt.Fprintf(&buf, "\t\t\t\tWhat: %q,\n", string(s.What))
 			sourceStr := "deploy.Typed"
 			if s.Source == Random {
 				sourceStr = "deploy.Random"
 			}
-			buf.WriteString(fmt.Sprintf("\t\t\t\tSource: %s,\n", sourceStr))
+			fmt.Fprintf(&buf, "\t\t\t\tSource: %s,\n", sourceStr)
 			if len(s.Guide) > 0 {
 				buf.WriteString("\t\t\t\tGuide: []lang.Text{\n")
 				for _, g := range s.Guide {
-					buf.WriteString(fmt.Sprintf("\t\t\t\t\t%q,\n", string(g)))
+					fmt.Fprintf(&buf, "\t\t\t\t\t%q,\n", string(g))
 				}
 				buf.WriteString("\t\t\t\t},\n")
 			}

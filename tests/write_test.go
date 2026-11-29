@@ -21,11 +21,11 @@ func TestWrite_Validation(t *testing.T) {
 func TestWrite_RoundTrip(t *testing.T) {
 	plans := []deploy.Plan{
 		{
-			Name:      "shop",
-			Domain:    "app.example.com",
-			Target:    "webtyp.com/selfupdate.Server",
-			CI:        "webtyp.com/gorelease.Local",
-			Vars:      []deploy.Var{{Key: "APP_ENV", Value: "production"}},
+			Name:   "shop",
+			Domain: "app.example.com",
+			Target: "webtyp.com/selfupdate.Server",
+			CI:     "webtyp.com/gorelease.Local",
+			Vars:   []deploy.Var{{Key: "APP_ENV", Value: "production"}},
 			Secrets: []deploy.Secret{
 				{
 					Key:    "TOKEN",
