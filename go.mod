@@ -2,7 +2,7 @@ module webtyp.com/deploy
 
 go 1.26.8
 
-require webtyp.com/lang v0.1.28
+require webtyp.com/lang v0.1.29
 
 require (
 	webtyp.com/context v0.0.23 // indirect
