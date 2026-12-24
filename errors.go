@@ -25,4 +25,6 @@ var (
 	ErrIncompleteVar      = errors.New("var missing key or value")
 	ErrDuplicateVar       = errors.New("declared twice, as a Var or Secret")
 	ErrNilTool            = errors.New("tool is nil")
+	ErrNoMaker            = errors.New("a Created secret names no CreatedBy, or another source names one")
+	ErrMakerMissing       = errors.New("the deployment has no SecretMaker for CreatedBy")
 )

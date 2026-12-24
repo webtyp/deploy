@@ -40,6 +40,13 @@ func TestWrite_RoundTrip(t *testing.T) {
 					Source: deploy.Random,
 					To:     []deploy.Place{deploy.ToRuntime, deploy.ToLocal},
 				},
+				{
+					Key:       "SITE_TOKEN",
+					What:      "Publishes the public site",
+					Source:    deploy.Created,
+					CreatedBy: "webtyp.com/goflare.SiteToken",
+					To:        []deploy.Place{deploy.ToLocal},
+				},
 			},
 		},
 		{

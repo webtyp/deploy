@@ -54,7 +54,12 @@ func main() {
 ## Documentation Map
 
 - **`Plan`**: The deployment specification.
-- **`Deployment`**: A `Plan` combined with the tools (`Target`, `CI`, `Local` destination) that carry it out.
+- **`Deployment`**: A `Plan` combined with the tools (`Target`, `CI`, `Local` destination, `Makers`) that carry it out.
+- **`Secret.Source`**: `Typed` (a person types it in the wizard), `Random` (generated), or `Created` (made at a provider
+  by the `SecretMaker` named in `CreatedBy`, from the person's own credentials — e.g. `goflare.SiteToken` makes a
+  Cloudflare token limited to publishing one site). A Created secret that some place lacks is made once and put at
+  every place, so all places hold the same value.
+- **`SecretMaker`**: Makes the value of a Created secret (`Check` what it needs, `Make` a new value).
 - **`Target`**: Where the project runs.
 - **`CI`**: The platform that runs the deployment.
 - **`Destination`**: An interface representing places that receive secrets.

@@ -19,6 +19,7 @@ type Deployment struct {
 	Target Target
 	CI     CI
 	Local  Destination
+	Makers []SecretMaker // one for each CreatedBy the plan names
 }
 
 // validate checks that the Plan is well-formed.
@@ -52,8 +53,11 @@ func validate(p Plan) error {
 		if s.What == "" {
 			return fmt.Errorf("%s: %w", s.Key, ErrNoWhat)
 		}
-		if s.Source != Typed && s.Source != Random {
+		if s.Source != Typed && s.Source != Random && s.Source != Created {
 			return fmt.Errorf("%s: %w", s.Key, ErrInvalidSource)
+		}
+		if (s.Source == Created) != (s.CreatedBy != "") {
+			return fmt.Errorf("%s: %w", s.Key, ErrNoMaker)
 		}
 		if len(s.To) == 0 {
 			return fmt.Errorf("%s: %w", s.Key, ErrNoPlace)
@@ -96,6 +100,50 @@ func (d Deployment) ready() error {
 	if d.CI.ID() != d.Plan.CI {
 		return fmt.Errorf("%s != %s: %w", d.CI.ID(), d.Plan.CI, ErrCIMismatch)
 	}
+	for _, s := range d.Plan.Secrets {
+		if s.Source != Created {
+			continue
+		}
+		if _, err := d.maker(s); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// maker returns the SecretMaker of the Created secret s.
+func (d Deployment) maker(s Secret) (SecretMaker, error) {
+	for _, m := range d.Makers {
+		if m != nil && m.ID() == s.CreatedBy {
+			return m, nil
+		}
+	}
+	return nil, fmt.Errorf("%s (%s): %w", s.Key, s.CreatedBy, ErrMakerMissing)
+}
+
+// lacksAnywhere reports whether some place of s does not hold it yet.
+func (d Deployment) lacksAnywhere(s Secret) (bool, error) {
+	for _, place := range s.To {
+		dest, _ := d.at(place)
+		has, err := dest.Has(s.Key)
+		if err != nil {
+			return false, fmt.Errorf("%s: %w", s.Key, err)
+		}
+		if !has {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// putEverywhere puts value at every place of s.
+func (d Deployment) putEverywhere(s Secret, value string) error {
+	for _, place := range s.To {
+		dest, _ := d.at(place)
+		if err := dest.Put(s.Key, value); err != nil {
+			return fmt.Errorf("%s: %w", s.Key, err)
+		}
+	}
 	return nil
 }
 
@@ -133,7 +181,7 @@ func absent(all []Missing, s Secret, dest Destination, why lang.Text) ([]Missing
 	if has {
 		return all, nil
 	}
-	if s.Source == Random {
+	if s.Source == Random || s.Source == Created {
 		return append(all, Missing{Item: s.What, Why: why, Fix: FixAutomatic}), nil
 	}
 	return append(all, inputMissing(s, dest, why)), nil
@@ -158,6 +206,14 @@ func (d Deployment) Check() ([]Missing, error) {
 	all = append(all, targetMissing...)
 
 	for _, s := range d.Plan.Secrets {
+		if s.Source == Created {
+			m, _ := d.maker(s) // ready() proved it exists
+			makerMissing, err := m.Check(d.Plan, s)
+			if err != nil {
+				return nil, err
+			}
+			all = append(all, makerMissing...)
+		}
 		for _, place := range s.To {
 			if place == ToLocal {
 				continue
@@ -208,8 +264,10 @@ func randomSecret() string {
 }
 
 // Provision lets the Target and the CI provision themselves, then generates
-// every absent Random secret and puts it at its places. A present secret is
-// never touched.
+// every absent Random secret and puts it at its places, and has every Created
+// secret that some place lacks made once and put at all its places (a new
+// value retires the old one, so no place keeps it). A present Random secret
+// is never touched.
 func (d Deployment) Provision() error {
 	if err := d.ready(); err != nil {
 		return err
@@ -222,6 +280,19 @@ func (d Deployment) Provision() error {
 	}
 
 	for _, s := range d.Plan.Secrets {
+		if s.Source == Created {
+			lacks, err := d.lacksAnywhere(s)
+			if err != nil {
+				return err
+			}
+			if !lacks {
+				continue
+			}
+			if err := d.make(s); err != nil {
+				return err
+			}
+			continue
+		}
 		if s.Source != Random {
 			continue
 		}
@@ -259,6 +330,12 @@ func (d Deployment) Rotate() ([]Missing, error) {
 
 	var typed []Missing
 	for _, s := range d.Plan.Secrets {
+		if s.Source == Created {
+			if err := d.make(s); err != nil {
+				return nil, err
+			}
+			continue
+		}
 		value := ""
 		if s.Source == Random {
 			value = randomSecret()
@@ -300,4 +377,17 @@ func (d Deployment) Status(r Run) (RunState, error) {
 		return 0, err
 	}
 	return d.CI.Status(r)
+}
+
+// make has the maker of the Created secret s make a new value and puts it at every place of s.
+func (d Deployment) make(s Secret) error {
+	m, err := d.maker(s)
+	if err != nil {
+		return err
+	}
+	value, err := m.Make(d.Plan, s)
+	if err != nil {
+		return fmt.Errorf("%s: %w", s.Key, err)
+	}
+	return d.putEverywhere(s, value)
 }

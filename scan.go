@@ -200,11 +200,17 @@ func (s scanner) secret(e ast.Expr) (Secret, error) {
 				sec.Source = Typed
 			case "Random":
 				sec.Source = Random
+			case "Created":
+				sec.Source = Created
 			default:
 				if err == nil {
 					err = s.fail(v, ErrInvalidSource)
 				}
 			}
+			return err
+		case "CreatedBy":
+			id, err := s.ref(v)
+			sec.CreatedBy = MakerID(id)
 			return err
 		case "Guide":
 			return s.list(v, func(e ast.Expr) error {

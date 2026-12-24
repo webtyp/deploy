@@ -10,6 +10,9 @@ type TargetID string
 // CIID names a CI implementation the same way, e.g. "webtyp.com/github.Actions".
 type CIID string
 
+// MakerID names a SecretMaker implementation the same way, e.g. "webtyp.com/goflare.SiteToken".
+type MakerID string
+
 // Plan is what a project declares in config/deploy.go.
 type Plan struct {
 	Name      string   // service name, e.g. "misitio"
@@ -45,8 +48,9 @@ type Bucket struct {
 type Source uint8
 
 const (
-	Typed  Source = iota + 1 // a person types it in the wizard (provider without an API)
-	Random                   // generated: 32 random bytes, base64url without padding
+	Typed   Source = iota + 1 // a person types it in the wizard (provider without an API)
+	Random                    // generated: 32 random bytes, base64url without padding
+	Created                   // made at a provider by Secret.CreatedBy with the person's own credentials, e.g. a scoped API token
 )
 
 // Place says who reads a secret.
@@ -65,4 +69,6 @@ type Secret struct {
 	Source Source
 	Guide  []lang.Text // for Typed: the steps to obtain it, shown one per line
 	To     []Place
+	// CreatedBy is the SecretMaker that makes a Created secret, e.g. goflare.SiteToken; empty for any other Source.
+	CreatedBy MakerID
 }

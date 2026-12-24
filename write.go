@@ -32,6 +32,23 @@ func Write(rootDir string, p Plan) error {
 	if ciPkg != "webtyp.com/deploy" && ciPkg != targetPkg {
 		imports = append(imports, fmt.Sprintf("%q", ciPkg))
 	}
+	for _, s := range p.Secrets {
+		if s.CreatedBy == "" {
+			continue
+		}
+		makerPkg, _, err := splitID(string(s.CreatedBy))
+		if err != nil {
+			return fmt.Errorf("%w: %s", ErrNoMaker, s.CreatedBy)
+		}
+		quoted := fmt.Sprintf("%q", makerPkg)
+		known := false
+		for _, imp := range imports {
+			known = known || imp == quoted
+		}
+		if !known {
+			imports = append(imports, quoted)
+		}
+	}
 	needsLang := false
 	for _, s := range p.Secrets {
 		if len(s.Guide) > 0 {
@@ -86,10 +103,20 @@ func Write(rootDir string, p Plan) error {
 			fmt.Fprintf(&buf, "\t\t\t\tKey: %q,\n", s.Key)
 			fmt.Fprintf(&buf, "\t\t\t\tWhat: %q,\n", string(s.What))
 			sourceStr := "deploy.Typed"
-			if s.Source == Random {
+			switch s.Source {
+			case Random:
 				sourceStr = "deploy.Random"
+			case Created:
+				sourceStr = "deploy.Created"
 			}
 			fmt.Fprintf(&buf, "\t\t\t\tSource: %s,\n", sourceStr)
+			if s.CreatedBy != "" {
+				makerPkg, makerIdent, err := splitID(string(s.CreatedBy))
+				if err != nil {
+					return fmt.Errorf("%w: %s", ErrNoMaker, s.CreatedBy)
+				}
+				fmt.Fprintf(&buf, "\t\t\t\tCreatedBy: %s.%s,\n", pkgName(makerPkg), makerIdent)
+			}
 			if len(s.Guide) > 0 {
 				buf.WriteString("\t\t\t\tGuide: []lang.Text{\n")
 				for _, g := range s.Guide {

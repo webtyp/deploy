@@ -7,6 +7,17 @@ type Destination interface {
 	Put(key, value string) error
 }
 
+// SecretMaker makes the value of a Created secret at a provider, from the person's own credentials (implemented by
+// webtyp/goflare, ...): a token limited to what the project needs, so nobody copies one by hand.
+type SecretMaker interface {
+	ID() MakerID
+	// Check reports what the maker still needs before it can make s, e.g. the person's bootstrap token. It changes
+	// nothing.
+	Check(p Plan, s Secret) ([]Missing, error)
+	// Make creates a new value of s and retires the values it made before: the caller puts it at every place of s.
+	Make(p Plan, s Secret) (string, error)
+}
+
 // Input is one named input of a CI job.
 type Input struct{ Name, Value string }
 
