@@ -228,10 +228,10 @@ func TestC1_OrderAndC2_C4(t *testing.T) {
 	if len(m) != 4 {
 		t.Fatalf("Expected 4 missing items, got %d", len(m))
 	}
-	if string(m[0].Item) != "CI Secret" {
+	if string(m[0].Item) != "Target CI Secret" {
 		t.Errorf("Expected CI missing first")
 	}
-	if string(m[1].Item) != "Target CI Secret" {
+	if string(m[1].Item) != "CI Secret" {
 		t.Errorf("Expected Target missing second")
 	}
 	if string(m[2].Item) != "R1" || m[2].Fix != deploy.FixAutomatic {

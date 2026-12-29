@@ -27,7 +27,7 @@ recibir nada de otra. Nadie edita `.env`, nadie corre `gh secret set`, nadie cre
 | D9 (reescrita por D29) | Los secretos se entregan al destino por su API en el momento en que se crean; runtime va directo al Worker, nunca a GitHub | Un `PUT` de script conserva los bindings existentes |
 | D10 | Token de arranque de Cloudflare en el keyring de la persona; el wizard crea un token por proyecto con exactamente los permisos que implica la declaración | `goflare` deja de exigir un token hecho a mano |
 | D16 | Puller de Windows, SSH y webhook se borran: sin consumidor; `webtyp/selfhost` no se crea | — |
-| D17 | La pestaña DEPLOY corre el diagnóstico al abrir el proyecto: checklist ✅/❌, cada ❌ es un paso del wizard | El agente ve la misma checklist por MCP |
+| D17 | La pestaña DEPLOY corre el diagnóstico al abrir el proyecto y muestra una sola guía: lo hecho, el paso actual y lo que sigue | El agente ve los mismos pasos por MCP |
 | D21 | El deploy es herramienta MCP; los valores secretos solo se escriben en el wizard de la TUI, ninguna herramienta MCP recibe ni devuelve un secreto | `deploy_status`, `deploy_guide`, `deploy_provision`, `deploy_rotate`, `deploy_release` |
 | D29 | Ningún secreto de producción se guarda en el keyring de nadie; "al día" se lee de metadatos no secretos del destino | Sin huellas locales |
 | D30 | Cada persona tiene su propio token de arranque (miembro de la cuenta de Cloudflare); los tokens por proyecto son del ámbito de la cuenta | Sobreviven a que su creador deje el equipo |

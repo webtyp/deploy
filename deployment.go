@@ -191,23 +191,24 @@ func absent(all []Missing, s Secret, dest Destination, why lang.Text) ([]Missing
 	return append(all, inputMissing(s, dest, why)), nil
 }
 
-// Check reports what the deployment still needs: the CI's items, then the
-// Target's, then every declared secret absent at a runtime or CI place, then
+// Check reports what the deployment still needs, in the order to do it: the
+// Target's items (the place must be ready before a version is published), then
+// the CI's, then every declared secret absent at a runtime or CI place, then
 // the ToLocal items of LocalMissing.
 func (d Deployment) Check() ([]Missing, error) {
 	if err := d.ready(); err != nil {
 		return nil, err
 	}
 
-	all, err := d.CI.Check(d.Plan, d.Target.Job(d.Plan))
+	all, err := d.Target.Check(d.Plan, d.CI.Secrets(d.Plan))
 	if err != nil {
 		return nil, err
 	}
-	targetMissing, err := d.Target.Check(d.Plan, d.CI.Secrets(d.Plan))
+	ciMissing, err := d.CI.Check(d.Plan, d.Target.Job(d.Plan))
 	if err != nil {
 		return nil, err
 	}
-	all = append(all, targetMissing...)
+	all = append(all, ciMissing...)
 
 	for _, s := range d.Plan.Secrets {
 		if s.Source == Created {
