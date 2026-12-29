@@ -15,7 +15,7 @@ const (
 type Missing struct {
 	Item   lang.Text   // short name, e.g. "Cloudflare bootstrap token"
 	Why    lang.Text   // what breaks without it
-	Steps  []lang.Text // how to get it (FixInput, FixManual)
+	Steps  []lang.Text // how to get it (FixInput, FixManual); between backquotes, as in Markdown, the exact text to copy
 	Fix    Fix
 	Secret bool                     // FixInput: the value must be masked
 	Accept func(value string) error // FixInput only: stores or delivers the value
