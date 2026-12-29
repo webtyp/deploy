@@ -61,6 +61,9 @@ func main() {
   every place, so all places hold the same value.
 - **`SecretMaker`**: Makes the value of a Created secret (`Check` what it needs, `Make` a new value).
 - **`Target`**: Where the project runs.
+- **`Installer`**: A `Target` whose servers install a published version when the person's machine asks them to
+  (`webtyp/selfupdate`, over SSH). `Deployment.WaitUntilInstalled` waits for the CI run and then calls it: `nil` means
+  the version is running.
 - **`CI`**: The platform that runs the deployment.
 - **`Destination`**: An interface representing places that receive secrets.
 - **`Missing`**: Items (secrets or configuration) that are required but absent.

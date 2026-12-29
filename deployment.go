@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"strings"
+	"time"
 
 	"webtyp.com/lang"
 )
@@ -20,6 +21,9 @@ type Deployment struct {
 	CI     CI
 	Local  Destination
 	Makers []SecretMaker // one for each CreatedBy the plan names
+
+	PollEvery time.Duration // how often WaitUntilInstalled asks the CI; 0 = 10s
+	MaxWait   time.Duration // how long it waits for the CI run; 0 = 20min
 }
 
 // validate checks that the Plan is well-formed.
