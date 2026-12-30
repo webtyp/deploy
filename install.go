@@ -28,6 +28,21 @@ type Installer interface {
 	InstallVersion(p Plan, version string) error
 }
 
+// VersionReporter is a Target whose server can say which version it runs (webtyp/selfupdate over SSH).
+type VersionReporter interface {
+	// RunningVersion asks the server and changes nothing there. An error means that it could not say it.
+	RunningVersion(p Plan) (string, error)
+}
+
+// RunningVersion is the version that works now where the project is deployed; "" when the Target cannot tell.
+// Example: running, err := d.RunningVersion() // "v1.2.0"
+func (d Deployment) RunningVersion() (string, error) {
+	if target, ok := d.Target.(VersionReporter); ok {
+		return target.RunningVersion(d.Plan)
+	}
+	return "", nil
+}
+
 // WaitUntilInstalled waits for the CI run that Release returned and, when the Target is an Installer, has it install
 // the version. nil means the version is running. progress (nil = none) hears each new state of the run.
 // Example: run, err := d.Release(); err = d.WaitUntilInstalled(run, func(s deploy.RunState) { log(s) })

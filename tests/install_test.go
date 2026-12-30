@@ -105,3 +105,19 @@ func TestWaitUntilInstalled_TargetDeployedByTheCI(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// reportingTarget is a Target that is also a VersionReporter.
+type reportingTarget struct{ FakeTarget }
+
+func (reportingTarget) RunningVersion(deploy.Plan) (string, error) { return "v1.2.0", nil }
+
+func TestRunningVersion_OnlyFromATargetThatCanTell(t *testing.T) {
+	d := defaultDeps()
+	if v, err := d.RunningVersion(); v != "" || err != nil {
+		t.Fatalf("a Target that cannot tell: %q, %v", v, err)
+	}
+	d.Target = &reportingTarget{FakeTarget{id: "fake.Target"}}
+	if v, err := d.RunningVersion(); v != "v1.2.0" || err != nil {
+		t.Fatalf("RunningVersion = %q, %v", v, err)
+	}
+}

@@ -64,6 +64,7 @@ func main() {
 - **`Installer`**: A `Target` whose servers install a published version when the person's machine asks them to
   (`webtyp/selfupdate`, over SSH). `Deployment.WaitUntilInstalled` waits for the CI run and then calls it: `nil` means
   the version is running.
+- **`VersionReporter`**: A `Target` whose server can say which version it runs. `Deployment.RunningVersion` asks it.
 - **`CI`**: The platform that runs the deployment.
 - **`Destination`**: An interface representing places that receive secrets.
 - **`Missing`**: Items (secrets or configuration) that are required but absent.
